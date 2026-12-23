@@ -68,7 +68,9 @@ function normalizeProduct(item) {
  */
 export async function changePostalCode(postalCode) {
   try {
-    const url = `${BASE_URL}/postal-codes/actions/change-pc/`;
+    // En Vercel la ruta va sin barra final (con ella da 404); la función la añade.
+    // En desarrollo se llama a Mercadona a través de Vite y sí hace falta.
+    const url = `${BASE_URL}/postal-codes/actions/change-pc${IS_DEV ? '/' : ''}`;
     const response = await fetch(url, {
       method: 'PUT',
       headers: {
