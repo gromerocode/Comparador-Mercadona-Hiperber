@@ -1,8 +1,8 @@
-import { Bell, BellRing, Check, Plus } from 'lucide-react';
+import { Check, Plus, Star } from 'lucide-react';
 import { TIENDAS, euros, eurosUnidad, normalizar } from '../lib/busqueda';
 import Foto from './Foto';
 
-export default function Producto({ producto: p, enLista, onAlternar, vigilado, ocupado, onAvisar }) {
+export default function Producto({ producto: p, enLista, onAlternar, favorito, onFavorito }) {
   const marca = p.marca && !normalizar(p.nombre).includes(normalizar(p.marca)) ? p.marca : '';
   return (
     <li className="producto">
@@ -21,8 +21,8 @@ export default function Producto({ producto: p, enLista, onAlternar, vigilado, o
       <button type="button" className={`anadir ${enLista ? 'puesto' : ''}`} aria-pressed={enLista} aria-label={`${enLista ? 'Quitar de la lista' : 'Añadir a la lista'}: ${p.nombre}, ${TIENDAS[p.tienda]}`} onClick={onAlternar}>
         {enLista ? <Check size={22} aria-hidden="true" /> : <Plus size={22} aria-hidden="true" />}
       </button>
-      <button type="button" className={`campana ${vigilado ? 'puesta' : ''}`} aria-pressed={vigilado} aria-busy={ocupado} aria-label={`${vigilado ? 'Dejar de avisarme' : 'Avisarme si baja de precio'}: ${p.nombre}, ${TIENDAS[p.tienda]}`} onClick={onAvisar}>
-        {vigilado ? <BellRing size={22} aria-hidden="true" /> : <Bell size={22} aria-hidden="true" />}
+      <button type="button" className={`estrella ${favorito ? 'puesta' : ''}`} aria-pressed={favorito} aria-label={`${favorito ? 'Quitar de la portada' : 'Guardar en la portada'}: ${p.nombre}, ${TIENDAS[p.tienda]}`} onClick={onFavorito}>
+        <Star size={24} fill={favorito ? 'currentColor' : 'none'} aria-hidden="true" />
       </button>
       </div>
     </li>

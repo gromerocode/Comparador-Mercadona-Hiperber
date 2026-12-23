@@ -8,7 +8,7 @@ import Producto from './Producto';
 
 const POR_PAGINA = 20;
 
-export default function Resultados({ consulta, lista, onAlternar, avisos }) {
+export default function Resultados({ consulta, lista, onAlternar, favoritos }) {
   const [texto, setTexto] = useState(consulta);
   const [previa, setPrevia] = useState(consulta);
   const [orden, setOrden] = useState('unidad');
@@ -44,7 +44,7 @@ export default function Resultados({ consulta, lista, onAlternar, avisos }) {
         <button type="button" className={`ajustes ${tienda !== 'T' || orden !== 'unidad' ? 'con-cambios' : ''}`} onClick={() => setHoja(true)} aria-label="Ordenar y elegir tienda"><SlidersHorizontal size={22} aria-hidden="true" /></button>
       </form>
       {datos
-        ? <Encontrados key={datos.consulta} datos={datos} orden={orden} tienda={tienda} lista={lista} onAlternar={onAlternar} avisos={avisos} reintentar={reintentar} />
+        ? <Encontrados key={datos.consulta} datos={datos} orden={orden} tienda={tienda} lista={lista} onAlternar={onAlternar} favoritos={favoritos} reintentar={reintentar} />
         : <Cargando />}
       {hoja && (
         <Hoja titulo="Ordenar y elegir tienda" onCerrar={() => setHoja(false)}>
@@ -79,7 +79,7 @@ function Cargando() {
   );
 }
 
-function Encontrados({ datos, orden, tienda, lista, onAlternar, avisos, reintentar }) {
+function Encontrados({ datos, orden, tienda, lista, onAlternar, favoritos, reintentar }) {
   const [tipo, setTipo] = useState(null);
   const [visibles, setVisibles] = useState(POR_PAGINA);
   const [verMenciones, setVerMenciones] = useState(false);
@@ -94,8 +94,8 @@ function Encontrados({ datos, orden, tienda, lista, onAlternar, avisos, reintent
   const otros = ordenar(menciones.filter(enTienda), orden, unidad);
 
   const enLista = new Set(lista.flatMap((a) => [a.M?.id, a.H?.id]));
-  const vigilados = new Set(avisos.vigilados.map((v) => v.id));
-  const fila = (p) => <Producto key={p.id} producto={p} vigilado={vigilados.has(p.id)} ocupado={avisos.ocupado === p.id} onAvisar={() => avisos.alternar(p)} enLista={enLista.has(p.id)} onAlternar={() => onAlternar(p, productos)} />;
+  const guardados = new Set(favoritos.favoritos.map((f) => f.id));
+  const fila = (p) => <Producto key={p.id} producto={p} favorito={guardados.has(p.id)} onFavorito={() => favoritos.alternar(p)} enLista={enLista.has(p.id)} onAlternar={() => onAlternar(p, productos)} />;
   const caida = ['M', 'H'].filter((t) => errores[t]).map((t) => TIENDAS[t]);
 
   return (

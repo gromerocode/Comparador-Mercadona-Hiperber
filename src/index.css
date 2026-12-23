@@ -110,16 +110,22 @@ input::placeholder { color: var(--suave); opacity: 1; }
 .anadir { width: 48px; height: 48px; border-radius: 14px; background: var(--tinta); color: var(--tarjeta); display: grid; place-items: center; }
 .anadir.puesto { background: var(--etiqueta); color: var(--etiqueta-tinta); }
 
-.campana { width: 48px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--suave); }
-.campana.puesta { background: var(--etiqueta); color: var(--etiqueta-tinta); }
-[aria-busy='true'] { opacity: .5; }
+.estrella { width: 44px; height: 44px; margin: 0 auto; border-radius: 14px; display: grid; place-items: center; color: var(--suave); }
+.estrella.puesta { color: #B98900; }
+[data-theme='dark'] .estrella.puesta { color: var(--etiqueta); }
 
 .mensaje-zona { position: fixed; inset: auto 16px calc(90px + env(safe-area-inset-bottom)); z-index: 6; pointer-events: none; }
 .mensaje { max-width: 608px; margin: 0 auto; padding: 14px 18px; border-radius: 14px; background: var(--tinta); color: var(--fondo); font-weight: 600; box-shadow: 0 6px 24px rgb(8 16 22 / .3); }
-.vigilados { display: flex; flex-direction: column; gap: 8px; }
-.vigilados li { background: var(--tarjeta); border-radius: 14px; padding: 8px 8px 8px 8px; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
-.vigilados .foto { grid-area: auto; width: 48px; height: 56px; }
-.vigilados button { min-height: 44px; padding: 0 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.favoritos ul { display: flex; flex-direction: column; gap: 8px; }
+.favoritos li { background: var(--tarjeta); border-radius: 16px; padding: 10px 4px 10px 10px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 44px; gap: 10px; align-items: center; }
+.favoritos .foto { grid-area: auto; width: 56px; height: 64px; }
+.favoritos .tienda { font-size: .875rem; font-weight: 700; }
+.favoritos .precio-ahora { display: flex; flex-direction: column; align-items: flex-end; font-size: .875rem; color: var(--suave); white-space: nowrap; }
+.favoritos .precio { font-size: 1.5rem; line-height: 1.1; color: var(--tinta); }
+.favoritos .oferta { padding: 2px 8px; margin-bottom: 3px; border-radius: 6px; background: var(--etiqueta); color: var(--etiqueta-tinta); font-weight: 700; }
+.favoritos .cargando-precio { opacity: .45; }
+.favoritos .nota { margin-top: 8px; font-size: .875rem; color: var(--suave); }
+.ver-producto { text-align: left; }
 
 .cargando { display: flex; flex-direction: column; gap: 10px; }
 .hueco { height: 100px; border-radius: 16px; background: var(--tarjeta); animation: latido 1.2s ease-in-out infinite alternate; }

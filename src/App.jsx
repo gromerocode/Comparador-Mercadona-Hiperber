@@ -7,7 +7,7 @@ import { ir, useGuardado, useRuta } from './hooks';
 import { crearArticulo } from './lib/busqueda';
 import { confirmarAlmacen } from './api/mercadona';
 import { prepararHiperber } from './api/hiperber';
-import { useAvisos } from './avisos';
+import { useFavoritos } from './favoritos';
 
 /** Recupera la lista de la versión anterior de la app. */
 function listaAnterior() {
@@ -24,7 +24,7 @@ export default function App() {
   const [lista, setLista] = useGuardado('ahorrasuper_lista', listaAnterior);
   const [tema, setTema] = useGuardado('ahorrasuper_tema', () => localStorage.getItem('theme') || 'light');
 
-  const avisos = useAvisos();
+  const favoritos = useFavoritos();
 
   useEffect(() => {
     document.documentElement.dataset.theme = tema;
@@ -48,15 +48,15 @@ export default function App() {
       <main className="principal">
         {vista !== 'buscar' && (
           <div className="solo-inicio">
-            <Inicio lista={lista} avisos={avisos} tema={tema} onTema={() => setTema(tema === 'dark' ? 'light' : 'dark')} />
+            <Inicio lista={lista} favoritos={favoritos} tema={tema} onTema={() => setTema(tema === 'dark' ? 'light' : 'dark')} />
           </div>
         )}
-        {vista === 'buscar' && <Resultados consulta={consulta} lista={lista} onAlternar={alternar} avisos={avisos} />}
+        {vista === 'buscar' && <Resultados consulta={consulta} lista={lista} onAlternar={alternar} favoritos={favoritos} />}
       </main>
       <aside className="lateral" aria-label="Lista de la compra">
         <Lista lista={lista} setLista={setLista} />
       </aside>
-      <div className="mensaje-zona" role="status">{avisos.mensaje && <p className="mensaje">{avisos.mensaje}</p>}</div>
+      <div className="mensaje-zona" role="status">{favoritos.mensaje && <p className="mensaje">{favoritos.mensaje}</p>}</div>
       <nav className="barra" aria-label="Principal">
         <button type="button" className={vista === 'lista' ? '' : 'activa'} aria-current={vista === 'lista' ? undefined : 'page'} onClick={() => ir('inicio')}>
           <Search size={22} aria-hidden="true" /> Buscar
