@@ -1,13 +1,18 @@
 import { useState } from 'react';
-import { Moon, Search, Sun } from 'lucide-react';
+import { Download, Moon, Search, Sun } from 'lucide-react';
 import { ir } from '../hooks';
 import { euros, tiendaDe, totalPlan } from '../lib/busqueda';
+import { useInstalar } from '../instalar';
+import { cerrarHoja } from './cerrarHoja';
 import { Dibujo } from './Foto';
+import Hoja from './Hoja';
 
 const HABITUALES = [['Leche', 'leche'], ['Huevos', 'huevos'], ['Aceite de oliva', 'aceite'], ['Plátano', 'platano'], ['Pan', 'pan'], ['Yogur', 'yogur']];
 
 export default function Inicio({ lista, tema, onTema }) {
   const [texto, setTexto] = useState('');
+  const [ayuda, setAyuda] = useState(false);
+  const { ofrecer, instalar } = useInstalar();
   const tiendas = new Set(lista.map((a) => tiendaDe(a, 'S')));
 
   return (
@@ -42,6 +47,31 @@ export default function Inicio({ lista, tema, onTema }) {
           </span>
           <span className="precio">{euros(totalPlan(lista, 'S').total)}</span>
         </button>
+      )}
+      {ofrecer && (
+        <button type="button" className="boton-secundario boton-instalar" onClick={() => { if (!instalar()) setAyuda(true); }}>
+          <Download size={20} aria-hidden="true" /> Instalar en el móvil
+        </button>
+      )}
+      {ayuda && (
+        <Hoja titulo="Instalar AhorraSuper" onCerrar={() => setAyuda(false)}>
+          <h2>Instalar AhorraSuper</h2>
+          {/iPhone|iPad/i.test(navigator.userAgent) ? (
+            <ol className="pasos">
+              <li>Abre esta página en Safari.</li>
+              <li>Pulsa el botón de compartir.</li>
+              <li>Elige «Añadir a pantalla de inicio».</li>
+            </ol>
+          ) : (
+            <ol className="pasos">
+              <li>Abre esta página en Chrome.</li>
+              <li>Pulsa los tres puntos, arriba a la derecha.</li>
+              <li>Elige «Añadir a pantalla de inicio» o «Instalar aplicación».</li>
+            </ol>
+          )}
+          <p>Si ya la tienes instalada, ábrela desde su icono.</p>
+          <button type="button" className="boton-principal" onClick={cerrarHoja}>Entendido</button>
+        </Hoja>
       )}
     </div>
   );

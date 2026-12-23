@@ -66,6 +66,9 @@ input::placeholder { color: var(--suave); opacity: 1; }
 .resumen-lista > span:first-child { display: flex; flex-direction: column; gap: 2px; }
 .resumen-lista .precio { font-size: 1.75rem; }
 
+.boton-instalar { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pasos { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 10px; }
+
 /* ---------- Resultados ---------- */
 .resultados { padding: 0 16px 24px; display: flex; flex-direction: column; gap: 14px; }
 .buscador { position: sticky; top: 0; z-index: 4; display: flex; gap: 8px; margin: 0 -16px; padding: calc(12px + env(safe-area-inset-top)) 16px 10px; background: var(--fondo); }
