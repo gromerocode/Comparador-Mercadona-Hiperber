@@ -1,8 +1,5 @@
-import { TODOS, borrarMovil, clavesPush, enviar, hayBase, mensajeBajada, precioActual, redis } from './_avisos.js';
-
-async function porTandas(elementos, tamano, tarea) {
-  for (let i = 0; i < elementos.length; i += tamano) await Promise.all(elementos.slice(i, i + tamano).map(tarea));
-}
+import { TODOS, borrarMovil, clavesPush, enviar, hayBase, mensajeBajada, redis } from './_avisos.js';
+import { porTandas, precioActual } from './_tiendas.js';
 
 /** Revisión diaria (la llama Vercel, ver "crons" en vercel.json): avisa de lo que haya bajado. */
 export default async function handler(req, res) {

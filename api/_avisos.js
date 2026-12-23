@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import * as webpush from 'web-push';
+import { idValido } from './_tiendas.js';
 
 const URL_REDIS = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN_REDIS = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -48,7 +49,7 @@ export function suscripcionValida(s) {
 }
 
 export function limpiarProducto(p) {
-  if (!/^(hiperber|mercadona)-[\w.]{1,20}$/.test(p?.id || '')) return null;
+  if (!idValido(p?.id)) return null;
   const precio = Number(p.precio);
   if (!(precio > 0 && precio < 10000)) return null;
   const texto = (t) => String(t || '').slice(0, 120);
@@ -73,33 +74,6 @@ export async function enviar(suscripcion, mensaje, claves) {
 export async function borrarMovil(clave) {
   await redis('DEL', `avisos:movil:${clave}`, `avisos:precios:${clave}`);
   await redis('SREM', TODOS, clave);
-}
-
-/** Precio actual de un producto, o null si la tienda no lo da. */
-export async function precioActual(id) {
-  const [tienda, codigo] = id.split(/-(.*)/);
-  const url = tienda === 'hiperber'
-    ? `https://tienda.hiperber.com/api/rest/V1.0/catalog/product/${codigo}`
-    : `https://tienda.mercadona.es/api/products/${codigo}/?lang=es&wh=alc1`;
-  try {
-    const respuesta = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'AhorraSuper/1.0' }, signal: AbortSignal.timeout(8000) });
-    if (!respuesta.ok) return null;
-    const datos = await respuesta.json();
-    let actual;
-    let normal = null;
-    if (tienda === 'hiperber') {
-      const precios = datos.priceData?.prices || [];
-      const valor = (tipo) => parseFloat(precios.find((p) => p.id === tipo)?.value?.centAmount);
-      normal = valor('PRICE') || null;
-      actual = valor('OFFER_PRICE') || normal;
-    } else {
-      actual = parseFloat(datos.price_instructions?.unit_price);
-      normal = parseFloat(datos.price_instructions?.previous_unit_price) || null;
-    }
-    return actual > 0 ? { actual, normal } : null;
-  } catch {
-    return null;
-  }
 }
 
 const euros = (n) => `${n.toFixed(2).replace('.', ',')} €`;

@@ -130,3 +130,17 @@ test('texto de la notificación', () => {
   assert.equal(m.titulo, 'Ha bajado de precio en Hiperber');
   assert.equal(m.texto, 'Agua Mineral Natural Garrafa, BEZOYA, 5 L: 1,89 €, antes 2,29 €');
 });
+
+test('precios actuales de los favoritos', async () => {
+  const { default: precios } = await import('../api/precios.js');
+  const pedir = async (ids) => {
+    let salida;
+    const res = { setHeader() {}, status(c) { salida = [c]; return res; }, json(d) { salida.push(d); } };
+    await precios({ method: 'GET', url: `/api/precios?ids=${ids}` }, res);
+    return salida;
+  };
+  tienda[15462] = hiperber(2.29, 1.99);
+  assert.deepEqual(await pedir('hiperber-15462,hiperber-1'), [200, { 'hiperber-15462': { actual: 1.99, normal: 2.29 }, 'hiperber-1': null }]);
+  assert.equal((await pedir('hiperber-..%2F..'))[0], 400);
+  assert.equal((await pedir(''))[0], 400);
+});
