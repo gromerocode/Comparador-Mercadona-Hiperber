@@ -1,3 +1,5 @@
+import { leerPromocion } from '../src/lib/promociones.js';
+
 export const idValido = (id) => /^(hiperber|mercadona)-[\w.]{1,20}$/.test(id || '');
 
 export async function porTandas(elementos, tamano, tarea) {
@@ -16,16 +18,18 @@ export async function precioActual(id) {
     const datos = await respuesta.json();
     let actual;
     let normal = null;
+    let promocion = null;
     if (tienda === 'hiperber') {
       const precios = datos.priceData?.prices || [];
       const valor = (tipo) => parseFloat(precios.find((p) => p.id === tipo)?.value?.centAmount);
       normal = valor('PRICE') || null;
       actual = valor('OFFER_PRICE') || normal;
+      promocion = leerPromocion(datos.offers);
     } else {
       actual = parseFloat(datos.price_instructions?.unit_price);
       normal = parseFloat(datos.price_instructions?.previous_unit_price) || null;
     }
-    return actual > 0 ? { actual, normal } : null;
+    return actual > 0 ? { actual, normal, promocion } : null;
   } catch {
     return null;
   }

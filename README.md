@@ -13,6 +13,7 @@ La aplicación ayuda a los usuarios a optimizar su lista de la compra calculando
 *   **Comparación por kilo, litro, docena, unidad o lavado.** Los precios marcados con `≈` se calculan a partir del tamaño escrito en el nombre.
 *   **Lista de la compra comparada:** repartida entre las dos tiendas, todo en Mercadona o todo en Hiperber. Empareja cada producto con su equivalente, que se puede cambiar a mano.
 *   **Pensada para el móvil**, instalable, con modo claro y oscuro. En ordenador la lista queda siempre a la vista.
+*   **Ofertas a la vista:** marca los productos rebajados y las promociones de Hiperber por varias unidades, con lo que sale cada una.
 *   **Favoritos en la portada:** con la estrella, un producto se queda en la página principal con su precio actual, que se consulta al abrir la app.
 *   **Avisa si una tienda no responde**, en lugar de mostrar que no hay resultados.
 
