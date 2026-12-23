@@ -10,6 +10,11 @@ export default defineConfig({
         target: 'https://tienda.mercadona.es/api',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/mercadona-api/, '')
+      },
+      '/api/hiperber': {
+        target: 'https://tienda.hiperber.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/hiperber/, '/api/rest/V1.0/catalog/searcher/products')
       }
     }
   }

@@ -16,10 +16,17 @@ export default async function handler(req, res) {
   // Parse path and query
   const fullUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = fullUrl.pathname;
+  // vercel.json pasa la ruta original en ?path=, que no debe llegar a Mercadona
+  const rewrittenPath = fullUrl.searchParams.get('path') || '';
+  fullUrl.searchParams.delete('path');
   const search = fullUrl.search;
   
   // Extract target path (e.g. /api/mercadona/search/ -> search/)
-  const targetPath = pathname.replace(/^\/api\/mercadona\//, '');
+  // La API de Mercadona exige la barra final
+  const requestedPath = pathname.startsWith('/api/mercadona/')
+    ? pathname.replace(/^\/api\/mercadona\//, '')
+    : rewrittenPath;
+  const targetPath = `${requestedPath.replace(/^\/+|\/+$/g, '')}/`;
   const targetUrl = `https://tienda.mercadona.es/api/${targetPath}${search}`;
 
   try {
@@ -53,7 +60,7 @@ export default async function handler(req, res) {
     if (contentType.includes('application/json')) {
       data = await targetRes.json();
       // Si es la acción de cambiar código postal, le añadimos el código del almacén obtenido del header
-      if (pathname.includes('/postal-codes/actions/change-pc/')) {
+      if (targetPath === 'postal-codes/actions/change-pc/') {
         data.warehouse = targetRes.headers.get('x-customer-wh') || 'vlc1';
       }
     } else {

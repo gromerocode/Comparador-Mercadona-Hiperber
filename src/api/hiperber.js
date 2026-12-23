@@ -65,16 +65,9 @@ export async function searchProducts(query) {
   }
 
   try {
-    // La API de Hiperber tiene habilitado CORS (Access-Control-Allow-Origin: *),
-    // por lo que podemos llamarla directamente sin usar proxies.
-    const url = `https://tienda.hiperber.com/api/rest/V1.0/catalog/searcher/products?q=${encodeURIComponent(query.trim())}`;
-    
-    const response = await fetch(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'application/json, text/plain, */*'
-      }
-    });
+    // La API de Hiperber no permite llamadas desde otros dominios (CORS), por lo que
+    // pasamos por /api/hiperber: función de Vercel en producción y proxy de Vite en desarrollo.
+    const response = await fetch(`/api/hiperber?q=${encodeURIComponent(query.trim())}`);
     
     if (!response.ok) {
       throw new Error(`Error buscando productos en Hiperber: ${response.statusText}`);
