@@ -132,7 +132,7 @@ function Encontrados({ datos, orden, tienda, lista, onAlternar, reintentar }) {
       {!tipo && otros.length > 0 && (
         <>
           <button type="button" className="boton-secundario" aria-expanded={verMenciones} onClick={() => setVerMenciones(!verMenciones)}>
-            {verMenciones ? 'Ocultar' : 'Ver'} otros {otros.length} que mencionan «{consulta}»
+            {verMenciones ? 'Ocultar' : 'Ver'} {otros.length} resultados parecidos
           </button>
           {verMenciones && <ul className="productos">{otros.map(fila)}</ul>}
         </>

@@ -225,8 +225,32 @@ export function ordenar(productos, orden, unidad) {
   return [...productos].sort((a, b) => clave(a) - clave(b));
 }
 
-/** Separa lo que se busca de lo que solo menciona la palabra. */
-export function clasificar(productos, consulta) {
+/** Separa el tamaño que se haya escrito: "agua bezoya 5 litros" → "agua bezoya" y 5 L. */
+export function separarTamano(consulta) {
+  const regla = /(?:\b\d+\s*x\s*)?\b\d+(?:[.,]\d+)?\s*(?:kg|gr?|cl|ml|l|uds?|unidades|lavados)\b/;
+  const texto = normalizar(consulta)
+    .replace(/(\d)\s*litros?\b/g, '$1l').replace(/(\d)\s*(?:kilos?|kilogramos?)\b/g, '$1kg').replace(/(\d)\s*gramos?\b/g, '$1g');
+  const tamano = leerTamano(texto);
+  const resto = texto.replace(regla, ' ').replace(/\s+(?:de|en)?\s*$/, '').replace(/\s+/g, ' ').trim();
+  return tamano && resto ? { texto: resto, tamano } : { texto: texto.replace(/\s+/g, ' ').trim(), tamano: null };
+}
+
+const mismoTamano = (p, t) => {
+  const suyo = p.unidad === 'docena' ? { unidad: 'ud', cantidad: p.tamano * 12 } : { unidad: p.unidad, cantidad: p.tamano };
+  return suyo.unidad === t.unidad && Math.abs(suyo.cantidad - t.cantidad) / t.cantidad < 0.03;
+};
+
+/** Separa lo que se busca de lo que solo menciona la palabra o es de otro tamaño. */
+export function clasificar(productos, consultaCompleta) {
+  const { texto, tamano } = separarTamano(consultaCompleta);
+  const grupos = clasificarPorNombre(productos, texto);
+  if (!tamano) return grupos;
+  const exactos = grupos.principales.filter((p) => mismoTamano(p, tamano));
+  if (!exactos.length) return grupos;
+  return { principales: exactos, menciones: [...grupos.principales.filter((p) => !exactos.includes(p)), ...grupos.menciones] };
+}
+
+function clasificarPorNombre(productos, consulta) {
   const conNota = productos.map((p) => [p, relevancia(p, consulta)]).filter(([, n]) => n > 0);
   const de = (nota) => conNota.filter(([, n]) => n === nota).map(([p]) => p);
   for (const nota of [3, 2]) {

@@ -124,3 +124,15 @@ test('formato de Mercadona por unidades y lavados', () => {
   assert.equal(M('Papel higiénico', 2.45, 0.205, 'ud', 1, 'ud').formato, '12 uds.');
   assert.equal(M('Detergente', 3.6, 0.06, 'lv', 3, 'l').formato, '60 lavados');
 });
+
+test('el tamaño escrito en la búsqueda filtra los resultados', () => {
+  const garrafa = H('Agua Mineral Natural Garrafa 5L', 'BEZOYA', 1.99, 0.4, 'LT');
+  const botella = H('Agua Mineral Natural Botella 1,5L', 'BEZOYA', 0.69, 0.46, 'LT');
+  for (const q of ['agua bezoya 5l', 'bezoya 5 litros', 'garrafa de agua bezoya de 5 litros', 'Bezoya 5 L']) {
+    const { principales, menciones } = b.clasificar([botella, garrafa], q);
+    assert.deepEqual(principales, [garrafa], q);
+    assert.deepEqual(menciones, q.startsWith('garrafa') ? [] : [botella], q);
+  }
+  assert.deepEqual(b.separarTamano('leche entera'), { texto: 'leche entera', tamano: null });
+  assert.equal(b.clasificar([botella], 'bezoya 5l').principales.length, 1);
+});
