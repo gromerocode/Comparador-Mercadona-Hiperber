@@ -15,7 +15,9 @@ export function normalizarMercadona(item) {
   const precioUnidad = unidad ? parseFloat(p.reference_price) * factor || null : null;
   const original = parseFloat(p.previous_unit_price);
   const medida = p.size_format === 'l' ? 'L' : p.size_format === 'kg' ? 'kg' : 'ud';
-  const contenido = p.total_units > 1 && medida !== 'ud'
+  const tamano = precioUnidad ? Math.round((precio / precioUnidad) * 1000) / 1000 : null;
+  const seCuenta = tamano && ['ud', 'docena', 'lavado'].includes(unidad);
+  const contenido = seCuenta ? textoTamano(unidad === 'docena' ? tamano : Math.round(tamano), unidad) : p.total_units > 1 && medida !== 'ud'
     ? `${p.total_units} x ${textoTamano(p.unit_size / p.total_units, medida)}`
     : textoTamano(p.unit_size, medida);
 
@@ -28,7 +30,7 @@ export function normalizarMercadona(item) {
     precioOriginal: original > precio ? original : null,
     unidad,
     precioUnidad,
-    tamano: precioUnidad ? Math.round((precio / precioUnidad) * 1000) / 1000 : null,
+    tamano,
     aproximado: false,
     granel: false,
     formato: [item.packaging, contenido].filter(Boolean).join(', '),

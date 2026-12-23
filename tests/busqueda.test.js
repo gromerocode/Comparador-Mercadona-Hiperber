@@ -108,3 +108,19 @@ test('filtros por tipo', () => {
   const { principales } = b.clasificar(leches, 'leche');
   assert.deepEqual(b.filtrosPara(principales, 'leche').sort(), ['Entera', 'Semidesnatada']);
 });
+
+test('datos dudosos de Hiperber', () => {
+  assert.equal(H('Queso Gouda Barra €/KG', '', 8.95, 2.98, 'KG').precioUnidad, 8.95);
+  assert.equal(H('Cerveza Rubia Lata 330ML', 'X', 0.28, 0.85, 'LT').formato, '330 ml');
+});
+
+test('huevos de codorniz y pan rallado solo si se piden', () => {
+  assert.equal(b.relevancia({ nombre: 'Huevos de codorniz', marca: '' }, 'huevos'), 1);
+  assert.equal(b.relevancia({ nombre: 'Huevos de codorniz', marca: '' }, 'huevos de codorniz'), 3);
+  assert.equal(b.relevancia({ nombre: 'Pan rallado Hacendado', marca: '' }, 'pan'), 1);
+});
+
+test('formato de Mercadona por unidades y lavados', () => {
+  assert.equal(M('Papel higiénico', 2.45, 0.205, 'ud', 1, 'ud').formato, '12 uds.');
+  assert.equal(M('Detergente', 3.6, 0.06, 'lv', 3, 'l').formato, '60 lavados');
+});

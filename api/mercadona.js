@@ -1,3 +1,4 @@
+/* global Buffer */
 export default async function handler(req, res) {
   // Allow CORS
   res.setHeader('Access-Control-Allow-Credentials', 'true');

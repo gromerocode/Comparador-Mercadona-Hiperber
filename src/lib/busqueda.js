@@ -67,8 +67,9 @@ const esHuevo = (nombre) => raices(nombre)[0] === 'huevo';
 
 /** Precio por unidad de un producto de Hiperber, corrigiendo los que la tienda publica mal. */
 export function precioUnidadHiperber(nombre, precio, publicado, tipo) {
-  const granel = /€\s*\/\s*kg/i.test(nombre);
-  if (granel) return { unidad: 'kg', precioUnidad: publicado || precio, tamano: 1, aproximado: false, granel: true };
+  const granel = /[€e]\s*\/\s*kg/i.test(nombre);
+  // El precio ya es por kilo; el que publica la tienda aparte a veces está mal.
+  if (granel) return { unidad: 'kg', precioUnidad: precio, tamano: 1, aproximado: false, granel: true };
 
   const leido = leerTamano(nombre);
   if (leido && leido.unidad === 'ud' && esHuevo(nombre)) {
@@ -83,7 +84,9 @@ export function precioUnidadHiperber(nombre, precio, publicado, tipo) {
     return { unidad: 'lavado', precioUnidad: redondear(precio / leido.cantidad), tamano: leido.cantidad, aproximado: false, granel: false };
   }
   if (oficial && !sinCalcular) {
-    return { unidad: oficial, precioUnidad: publicado, tamano: redondear(precio / publicado), aproximado: false, granel: false };
+    const calculado = redondear(precio / publicado);
+    const coincide = leido && leido.unidad === oficial && Math.abs(leido.cantidad - calculado) / calculado < 0.06;
+    return { unidad: oficial, precioUnidad: publicado, tamano: coincide ? leido.cantidad : redondear(calculado, 2) || calculado, aproximado: false, granel: false };
   }
   if (leido) {
     return { unidad: leido.unidad, precioUnidad: redondear(precio / leido.cantidad), tamano: leido.cantidad, aproximado: leido.unidad !== 'docena' && Math.abs(leido.cantidad - 1) > 0.001, granel: false };
@@ -95,7 +98,7 @@ export function precioUnidadHiperber(nombre, precio, publicado, tipo) {
 /** Quita el tamaño del nombre, porque ya se muestra aparte. */
 export function limpiarNombre(nombre) {
   const limpio = nombre
-    .replace(/€\s*\/\s*kg/gi, '')
+    .replace(/[€e]\s*\/\s*kg/gi, '')
     .replace(/\b\d+\s*(?:ud)?\s*x\s*\d+(?:[.,]\d+)?\s*(?:kg|gr?|cl|ml|l)\b/gi, '')
     .replace(/\b\d+(?:[.,]\d+)?\s*(?:kg|gr?|cl|ml|l|lv)\b(?:\s*x\s*\d+\s*(?:uds?)?)?/gi, '')
     .replace(/\b\d+\s*uds?\b/gi, '')
@@ -110,9 +113,17 @@ export function limpiarNombre(nombre) {
 const SINONIMOS = { platano: ['banana'], banana: ['platano'], pasta: ['macarron', 'spaghetti', 'espagueti'], espagueti: ['spaghetti'], gamba: ['langostino'], refresco: ['cola'], cola: ['cocacola'] };
 
 // Palabras que van delante del alimento sin cambiar lo que es: "Pechuga de pollo", "Refresco cola".
-const CORTES = new Set(['pechuga', 'filete', 'lomo', 'muslo', 'contramuslo', 'ala', 'jamoncito', 'rodaja', 'solomillo', 'medallon', 'taco', 'loncha', 'carne', 'refresco', 'tableta', 'barra', 'barrita', 'bolsa', 'pack', 'cuarto', 'entrecot', 'chuleta', 'costilla', 'cinta', 'suprema', 'cola', 'picada', 'burger', 'hamburguesa', 'escalopin', 'bebida']);
+const CORTES = new Set(['pechuga', 'filete', 'lomo', 'muslo', 'contramuslo', 'ala', 'jamoncito', 'rodaja', 'solomillo', 'medallon', 'taco', 'loncha', 'carne', 'refresco', 'tableta', 'barra', 'barrita', 'bolsa', 'pack', 'cuarto', 'entrecot', 'chuleta', 'costilla', 'cinta', 'suprema', 'cola', 'picada', 'burger', 'hamburguesa', 'escalopin', 'bebida', 'medio', 'media']);
 // Tras estas palabras lo que viene es un ingrediente o un sabor, no el producto.
 const CORTAN = new Set(['con', 'sabor', 'sin', 'en', 'al', 'para', 'relleno', 'rellenas', 'rellenos', 'rellena']);
+
+// Mismo nombre, otro producto: solo cuentan si se piden expresamente.
+const OTRO_PRODUCTO = {
+  huevo: ['codorniz', 'chocolate', 'hilado', 'sorpresa', 'cocido'],
+  leche: ['condensada', 'evaporada', 'polvo', 'coco', 'corporal', 'limpiadora', 'solar'],
+  pan: ['rallado'],
+  agua: ['micelar', 'colonia', 'oxigenada', 'peinado', 'destilada', 'termal', 'floral', 'planchado']
+};
 
 /** Palabras que dicen qué es el producto, sin ingredientes ni sabores. */
 function nucleo(nombre) {
@@ -143,6 +154,8 @@ export function relevancia(producto, consulta) {
   if (todasExactas && buscadas.every((b) => marca.includes(b))) return 3;
   const n = nucleo(producto.nombre);
   const cabeza = buscadas.some((b) => iguales(b, n.primera) || iguales(b, n.principal));
+  const ajeno = (OTRO_PRODUCTO[n.primera] || []).some((w) => nombre.includes(w) && !buscadas.includes(w));
+  if (cabeza && ajeno) return 1;
   if (cabeza && todasExactas) return 3;
   if (n.primera && buscadas.some((b) => n.primera.startsWith(b) || (n.principal || '').startsWith(b))) return 2;
   return 1;
@@ -151,7 +164,7 @@ export function relevancia(producto, consulta) {
 /* ---------- Tipos (filtros) ---------- */
 
 const TIPOS = [
-  ['Entera', /\benteras?\b/], ['Semidesnatada', /\bsemidesnatad[ao]s?\b/], ['Desnatada', /\bdesnatad[ao]s?\b/],
+  ['Entera', /\bentera\b/], ['Semidesnatada', /\bsemidesnatad[ao]s?\b/], ['Desnatada', /\bdesnatad[ao]s?\b/],
   ['Sin lactosa', /\bsin lactosa\b/], ['Sin gluten', /\bsin gluten\b/], ['Sin azúcar', /\bsin azucar|\bzero\b(?! zero)|0% azucar/],
   ['Virgen extra', /\bvirgen extra\b/], ['Virgen', /\bvirgen\b(?! extra)/], ['Girasol', /\bgirasol\b/], ['Oliva', /\boliva\b/],
   ['Camperos', /\bcamper[ao]s?\b/], ['Tamaño XL', /\bxl\b/], ['Tamaño L', /\bl\b/], ['Tamaño M', /\bm\b/], ['Codorniz', /\bcodorniz\b/], ['Cocidos', /\bcocid[ao]s?\b/],
@@ -195,10 +208,16 @@ export function filtrosPara(productos, consulta) {
 
 /* ---------- Resultados ---------- */
 
+/** Unidad para comparar: la que más se repite en las dos tiendas a la vez. */
 export function unidadPrincipal(productos) {
   const cuenta = {};
-  productos.forEach((p) => { if (p.unidad) cuenta[p.unidad] = (cuenta[p.unidad] || 0) + 1; });
-  return Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0] || null;
+  productos.forEach((p) => {
+    if (!p.unidad) return;
+    cuenta[p.unidad] ??= { M: 0, H: 0 };
+    cuenta[p.unidad][p.tienda]++;
+  });
+  const nota = ({ M, H }) => Math.min(M, H) * 1000 + M + H;
+  return Object.keys(cuenta).sort((a, b) => nota(cuenta[b]) - nota(cuenta[a]))[0] || null;
 }
 
 export function ordenar(productos, orden, unidad) {

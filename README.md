@@ -2,28 +2,20 @@
 
 Aplicación web moderna y reactiva diseñada para comparar precios de productos de alimentación en tiempo real entre dos de los principales supermercados españoles: **Mercadona** e **Hiperber**. 
 
-La aplicación ayuda a los usuarios a optimizar su lista de la compra calculando automáticamente el supermercado más económico según su cesta actual, mostrando el porcentaje de ahorro real y presentando gráficos comparativos interactivos.
+La aplicación ayuda a los usuarios a optimizar su lista de la compra calculando automáticamente el supermercado más económico según su cesta actual, y mostrando el ahorro en euros.
 
 ---
 
-<img width="2056" height="1230" alt="Captura de pantalla 2026-05-29 132407" src="https://github.com/user-attachments/assets/0be876b1-d879-4657-969f-8f9b7fa64efa" />
-
-
 ## Características Principales
 
-*   **Búsqueda en Tiempo Real con Debounce (400ms):** Evita llamadas excesivas a las APIs mientras el usuario escribe y proporciona una experiencia de búsqueda fluida.
-*   **Comparación Paralela (2 Columnas):** Enfoque directo visual. En móviles y escritorio, los supermercados se muestran lado a lado en dos columnas con desplazamiento vertical independiente para una comparación óptima.
-*   **Cesta de la Compra Comparativa:**
-    *   Suma de costes totales por supermercado de manera independiente.
-    *   Indicador inteligente de ahorro (porcentaje de diferencia y cantidad exacta en euros).
-    *   Gráfico comparativo nativo (SVG) adaptativo.
-*   **Diseño Interactivo:** Interfaz basada en *Glassmorphism*, paleta de colores armónica, transiciones fluidas y soporte completo para **Modo Claro** y **Modo Oscuro**.
-*   **Optimización Móvil Completa:**
-    *   Tarjetas de producto verticales y compactas.
-    *   Botón "Añadir al carrito" ampliado (`40x40px`) para evitar toques accidentales.
-    *   Insignias nutricionales reducidas (calorías y Nutri-Score resumidos en móvil).
-    *   Carga progresiva vertical con auto-desplazamiento suave para evitar saltos.
-*   **Caché Inteligente:** Uso de `sessionStorage` para cachear búsquedas repetidas y acelerar los tiempos de respuesta.
+*   **Una sola búsqueda en las dos tiendas**, con los precios de Mercadona del código postal 03203 (Elche).
+*   **Resultados precisos:** separa lo que se busca de lo que solo lo menciona, corrige erratas y permite filtrar por tipo (entera, sin lactosa, virgen extra...).
+*   **Comparación por kilo, litro, docena, unidad o lavado.** Los precios marcados con `≈` se calculan a partir del tamaño escrito en el nombre.
+*   **Lista de la compra comparada:** repartida entre las dos tiendas, todo en Mercadona o todo en Hiperber. Empareja cada producto con su equivalente, que se puede cambiar a mano.
+*   **Pensada para el móvil**, instalable, con modo claro y oscuro. En ordenador la lista queda siempre a la vista.
+*   **Avisa si una tienda no responde**, en lugar de mostrar que no hay resultados.
+
+La lógica de búsqueda está en `src/lib/busqueda.js` y se prueba con `npm test`.
 
 ---
 
@@ -33,7 +25,7 @@ La aplicación ayuda a los usuarios a optimizar su lista de la compra calculando
 *   **Compilador & Bundler:** Vite.
 *   **Estilos:** CSS3 Nativo con variables CSS dinámicas para el sistema de temas.
 *   **Iconos:** Lucide React.
-*   **Backend (Proxy):** Vercel Serverless Functions (Node.js) para la gestión segura de cabeceras y evitar problemas de CORS con la API regional de Mercadona.
+*   **Backend (Proxy):** Vercel Serverless Functions (Node.js) para la gestión segura de cabeceras y evitar problemas de CORS con las APIs de Mercadona e Hiperber.
 *   **APIs Utilizadas:**
     *   **Mercadona:** Indexación pública de Algolia y endpoints internos de actualización de código postal.
     *   **Hiperber:** API oficial del catálogo digital con normalización de formatos de empaquetado (kg, litros, unidades).
