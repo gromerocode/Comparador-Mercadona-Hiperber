@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "regions": ["cdg1"],
   "rewrites": [
     {
       "source": "/api/mercadona/:path*",
