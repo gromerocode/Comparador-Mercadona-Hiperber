@@ -17,7 +17,13 @@ export default async function handler(req, res) {
 
   const limit = Math.min(Math.max(parseInt(searchParams.get('limit'), 10) || 20, 1), 60);
 
-  if (!query || query.length > 100) {
+  // Llamada vacía al abrir la app: deja la función arrancada para la primera búsqueda
+  if (!query) {
+    res.status(204).end();
+    return;
+  }
+
+  if (query.length > 100) {
     res.status(400).json({ error: 'Invalid query' });
     return;
   }
@@ -36,7 +42,7 @@ export default async function handler(req, res) {
 
     const data = await response.json();
     // Caché breve en el CDN de Vercel para no repetir búsquedas iguales a Hiperber
-    res.setHeader('Cache-Control', 'public, s-maxage=300');
+    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
     res.status(200).json(data);
   } catch (error) {
     console.error('Error en el proxy de Hiperber:', error);

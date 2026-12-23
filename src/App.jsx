@@ -5,6 +5,8 @@ import Resultados from './components/Resultados';
 import Lista from './components/Lista';
 import { ir, useGuardado, useRuta } from './hooks';
 import { crearArticulo } from './lib/busqueda';
+import { confirmarAlmacen } from './api/mercadona';
+import { prepararHiperber } from './api/hiperber';
 
 /** Recupera la lista de la versión anterior de la app. */
 function listaAnterior() {
@@ -25,6 +27,11 @@ export default function App() {
     document.documentElement.dataset.theme = tema;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'dark' ? '#0E1820' : '#EEF2F5');
   }, [tema]);
+
+  useEffect(() => {
+    confirmarAlmacen();
+    prepararHiperber();
+  }, []);
 
   const alternar = useCallback((producto, candidatos) => {
     setLista((actual) => {

@@ -26,7 +26,7 @@ export default function Resultados({ consulta, lista, onAlternar }) {
   useEffect(() => {
     const limpio = texto.trim();
     if (!limpio || limpio === consulta) return;
-    const espera = setTimeout(() => ir('buscar', limpio, { reemplazar: true }), 450);
+    const espera = setTimeout(() => ir('buscar', limpio, { reemplazar: true }), 300);
     return () => clearTimeout(espera);
   }, [texto, consulta]);
 
@@ -83,7 +83,7 @@ function Encontrados({ datos, orden, tienda, lista, onAlternar, reintentar }) {
   const [tipo, setTipo] = useState(null);
   const [visibles, setVisibles] = useState(POR_PAGINA);
   const [verMenciones, setVerMenciones] = useState(false);
-  const { consulta, correccion, productos, errores } = datos;
+  const { consulta, correccion, productos, errores, pendientes } = datos;
 
   const { principales, menciones } = useMemo(() => clasificar(productos, consulta), [productos, consulta]);
   const filtros = useMemo(() => filtrosPara(principales, consulta), [principales, consulta]);
@@ -111,18 +111,19 @@ function Encontrados({ datos, orden, tienda, lista, onAlternar, reintentar }) {
           <button type="button" onClick={reintentar}>Reintentar</button>
         </div>
       )}
-      {delTipo.length > 0 && <Etiqueta productos={delTipo} unidad={unidad} concreto={!!tipo} errores={errores} />}
+      {delTipo.length > 0 && <Etiqueta productos={delTipo} unidad={unidad} concreto={!!tipo} errores={errores} pendientes={pendientes} />}
       {mostrados.length > 0 ? (
         <>
           <div className="recuento">
             <span>{mostrados.length} {mostrados.length === 1 ? 'producto' : 'productos'}</span>
             <span>{orden === 'envase' || !unidad ? 'Por precio del envase' : `Por precio por ${NOMBRE_UNIDAD[unidad]}`}</span>
           </div>
+          {(pendientes.M || pendientes.H) && <p className="aviso" role="status">Falta la respuesta de {TIENDAS[pendientes.M ? 'M' : 'H']}…</p>}
           <ul className="productos">{mostrados.slice(0, visibles).map(fila)}</ul>
           {visibles < mostrados.length && <button type="button" className="boton-secundario" onClick={() => setVisibles(visibles + POR_PAGINA)}>Ver más ({mostrados.length - visibles})</button>}
         </>
       ) : (
-        caida.length < 2 && (
+        caida.length < 2 && !pendientes.M && !pendientes.H && (
           <div className="vacio">
             <strong>{productos.length ? 'No hay productos con estos filtros' : `No he encontrado «${consulta}»`}</strong>
             <span>{productos.length ? 'Elige otro tipo o las dos tiendas.' : 'Prueba con una palabra más general, como «queso» en vez de la marca.'}</span>
@@ -142,7 +143,7 @@ function Encontrados({ datos, orden, tienda, lista, onAlternar, reintentar }) {
 }
 
 /** Etiqueta amarilla: lo más barato de cada tienda. Solo dice cuál gana si se compara un mismo tipo. */
-function Etiqueta({ productos, unidad, concreto, errores }) {
+function Etiqueta({ productos, unidad, concreto, errores, pendientes }) {
   if (!unidad) return null;
   const mejor = (t) => productos.filter((p) => p.tienda === t && p.unidad === unidad && p.precioUnidad).sort((a, b) => a.precioUnidad - b.precioUnidad)[0];
   const lados = { M: mejor('M'), H: mejor('H') };
@@ -159,7 +160,8 @@ function Etiqueta({ productos, unidad, concreto, errores }) {
       ? `Cuesta lo mismo en las dos, por ${nombreUnidad}`
       : `${TIENDAS[dif > 0 ? 'M' : 'H']} sale ${centimos >= 100 ? euros(centimos / 100) : `${centimos} ${centimos === 1 ? 'céntimo' : 'céntimos'}`} más barato por ${nombreUnidad}`;
   }
-  if ((!lados.M && errores.M) || (!lados.H && errores.H)) titulo = `Lo más barato, por ${nombreUnidad}`;
+  const falta = (t) => !lados[t] && (errores[t] || pendientes[t]);
+  if (falta('M') || falta('H')) titulo = `Lo más barato, por ${nombreUnidad}`;
 
   return (
     <section className="etiqueta">
@@ -168,7 +170,7 @@ function Etiqueta({ productos, unidad, concreto, errores }) {
         {['M', 'H'].map((t) => (
           <div key={t}>
             <span className="etiqueta-tienda">{TIENDAS[t]}</span>
-            <span className={`precio ${lados[t] ? '' : 'sin-precio'}`}>{lados[t] ? eurosUnidad(lados[t].precioUnidad) : errores[t] ? 'Sin datos' : 'No hay'}</span>
+            <span className={`precio ${lados[t] ? '' : 'sin-precio'}`}>{lados[t] ? eurosUnidad(lados[t].precioUnidad) : pendientes[t] ? 'Buscando…' : errores[t] ? 'Sin datos' : 'No hay'}</span>
             {lados[t] && <span className="etiqueta-nombre">{lados[t].nombre}{lados[t].formato && `, ${lados[t].formato}`}</span>}
           </div>
         ))}

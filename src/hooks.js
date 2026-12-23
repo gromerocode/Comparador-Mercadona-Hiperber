@@ -40,27 +40,57 @@ export function useGuardado(clave, inicial) {
   return [valor, setValor];
 }
 
-async function buscarEnLasDos(escrita) {
+const ESPERA_A_LA_OTRA = 350; // ms
+
+/**
+ * Busca en las dos tiendas. Si una tarda bastante más, llama antes a `alAvanzar` con lo que
+ * ya haya. Si llegan casi a la vez se muestran juntas, para que la lista no salte.
+ */
+async function buscarEnLasDos(escrita, alAvanzar) {
   const consulta = normalizar(escrita).trim().replace(/\s+/g, ' ');
   // A las tiendas se les pide sin el tamaño, que se filtra después: Mercadona no lo entiende
   const { texto } = separarTamano(consulta);
-  const [m, h] = await Promise.allSettled([buscarMercadona(texto), buscarHiperber(texto)]);
-  const errores = { M: m.status === 'rejected', H: h.status === 'rejected' };
-  if (errores.M) console.error(m.reason);
-  if (errores.H) console.error(h.reason);
-  const deMercadona = m.value || [];
-  let deHiperber = h.value || [];
+  const listas = { M: [], H: [] };
+  const errores = { M: false, H: false };
+  const pendientes = { M: true, H: true };
+  let correccion = null;
+  let aviso = null;
 
-  const correccion = corregir(texto, deMercadona);
-  if (correccion && !errores.H) {
+  const resumen = () => ({
+    consulta: correccion ? consulta.replace(texto, correccion) : consulta,
+    correccion,
+    productos: [...listas.M, ...listas.H],
+    errores: { ...errores },
+    pendientes: { ...pendientes }
+  });
+  const pedir = async (tienda, promesa) => {
     try {
-      deHiperber = await buscarHiperber(correccion);
+      listas[tienda] = await promesa;
     } catch (error) {
       console.error(error);
-      errores.H = true;
+      listas[tienda] = [];
+      errores[tienda] = true;
     }
-  }
-  return { consulta: correccion ? consulta.replace(texto, correccion) : consulta, correccion, productos: [...deMercadona, ...deHiperber], errores };
+  };
+  const terminar = (tienda) => {
+    pendientes[tienda] = false;
+    aviso ??= setTimeout(() => alAvanzar(resumen()), ESPERA_A_LA_OTRA);
+  };
+
+  const hiperber = pedir('H', buscarHiperber(texto));
+  const mercadona = pedir('M', buscarMercadona(texto)).then(() => {
+    correccion = corregir(texto, listas.M);
+    terminar('M');
+  });
+  const hiperberCorregido = Promise.all([hiperber, mercadona]).then(async () => {
+    if (correccion && !errores.H) await pedir('H', buscarHiperber(correccion));
+  });
+  hiperber.then(() => { if (pendientes.M) terminar('H'); });
+
+  await hiperberCorregido;
+  pendientes.H = false;
+  clearTimeout(aviso);
+  return resumen();
 }
 
 /** Resultados de las dos tiendas. Descarta las respuestas de búsquedas anteriores. */
@@ -72,9 +102,8 @@ export function useBusqueda(consulta) {
   useEffect(() => {
     if (!consulta.trim()) return;
     let vigente = true;
-    buscarEnLasDos(consulta).then((datos) => {
-      if (vigente) setEstado({ clave, datos });
-    });
+    const mostrar = (datos) => { if (vigente) setEstado({ clave, datos }); };
+    buscarEnLasDos(consulta, mostrar).then(mostrar);
     return () => { vigente = false; };
   }, [consulta, clave]);
 

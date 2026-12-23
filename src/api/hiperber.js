@@ -24,6 +24,11 @@ export function normalizarHiperber(item) {
   };
 }
 
+/** Arranca la función de Vercel para que la primera búsqueda no espere. */
+export function prepararHiperber() {
+  if (import.meta.env?.PROD) fetch('/api/hiperber').catch(() => {});
+}
+
 /** Busca en Hiperber. Lanza un error si la tienda no responde. */
 export function buscarHiperber(consulta) {
   return conCache(`hiperber_v5_${consulta}`, async () => {
