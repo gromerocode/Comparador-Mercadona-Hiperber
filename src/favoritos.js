@@ -55,7 +55,7 @@ export function useFavoritos() {
     } else {
       setFavoritos([...favoritos, {
         id: p.id, tienda: p.tienda, nombre: p.nombre, marca: p.marca, formato: p.formato, imagen: p.imagen,
-        precio: p.precio, ahora: { actual: p.precio, normal: p.precioOriginal, fecha: Date.now() }
+        precio: p.precio, ahora: { actual: p.precio, normal: p.precioOriginal, promocion: p.promocion || null, fecha: Date.now() }
       }]);
       setMensaje('Guardado en la portada.');
     }

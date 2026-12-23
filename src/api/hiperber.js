@@ -1,4 +1,5 @@
 import { limpiarNombre, precioUnidadHiperber, textoTamano } from '../lib/busqueda.js';
+import { leerPromocion } from '../lib/promociones.js';
 import { conCache } from './cache.js';
 
 export function normalizarHiperber(item) {
@@ -18,6 +19,7 @@ export function normalizarHiperber(item) {
     marca: datos.brand?.name || '',
     precio,
     precioOriginal: original > precio ? original : null,
+    promocion: leerPromocion(item.offers),
     ...medida,
     formato: medida.granel ? 'A granel, 1 kg' : textoTamano(medida.tamano, medida.unidad),
     imagen: item.media?.[0]?.url || datos.imageURL || null
@@ -31,7 +33,7 @@ export function prepararHiperber() {
 
 /** Busca en Hiperber. Lanza un error si la tienda no responde. */
 export function buscarHiperber(consulta) {
-  return conCache(`hiperber_v5_${consulta}`, async () => {
+  return conCache(`hiperber_v6_${consulta}`, async () => {
     // La API de Hiperber no permite llamadas desde otros dominios (CORS), por lo que
     // pasamos por /api/hiperber: función de Vercel en producción y proxy de Vite en desarrollo.
     const respuesta = await fetch(`/api/hiperber?q=${encodeURIComponent(consulta)}&limit=60`);

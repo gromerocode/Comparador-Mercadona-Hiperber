@@ -2,6 +2,7 @@ import { Star } from 'lucide-react';
 import { ir } from '../hooks';
 import { TIENDAS, euros, normalizar } from '../lib/busqueda';
 import Foto from './Foto';
+import Promocion, { Sello } from './Promocion';
 
 const dia = (fecha) => new Date(fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 
@@ -18,20 +19,20 @@ export default function Favoritos({ favoritos, alternar, estadoPrecios }) {
       <h2>Tus favoritos</h2>
       <ul>
         {favoritos.map((f) => {
-          const { actual, normal, fecha } = f.ahora || { actual: f.precio };
+          const { actual, normal, fecha, promocion } = f.ahora || { actual: f.precio };
           const oferta = normal > actual;
           const diferencia = cambio(f, actual);
           return (
             <li key={f.id}>
               <Foto src={f.imagen} />
               <button type="button" className="ver-producto datos" onClick={() => ir('buscar', `${f.nombre} ${f.marca || ''}`.trim())}>
-                <span className={`tienda tienda-${f.tienda}`}>{TIENDAS[f.tienda]}</span>
+                <span className={`tienda tienda-${f.tienda}`}>{TIENDAS[f.tienda]}<Sello tienda={f.tienda} rebajado={oferta} promocion={promocion} /></span>
                 <span className="nombre">{f.nombre}</span>
                 <span className="detalle">{f.marca && !normalizar(f.nombre).includes(normalizar(f.marca)) && <span className="fabricante">{f.marca.toLowerCase()}{f.formato && ', '}</span>}{f.formato}</span>
+                <Promocion promocion={promocion} precio={actual} />
                 {diferencia && <span className="detalle">{diferencia}</span>}
               </button>
               <span className={`precio-ahora ${estadoPrecios === 'cargando' ? 'cargando-precio' : ''}`}>
-                {oferta && <span className="oferta">Oferta</span>}
                 <span className="precio">{euros(actual)}</span>
                 {oferta && <s aria-label={`Antes ${euros(normal)}`}>{euros(normal)}</s>}
                 {estadoPrecios !== 'listo' && estadoPrecios !== 'cargando' && fecha && <span>del {dia(fecha)}</span>}
