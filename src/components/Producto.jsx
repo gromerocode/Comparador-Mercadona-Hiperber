@@ -21,7 +21,7 @@ export default function Producto({ producto: p, enLista, onAlternar, favorito, o
       <button type="button" className={`anadir ${enLista ? 'puesto' : ''}`} aria-pressed={enLista} aria-label={`${enLista ? 'Quitar de la lista' : 'Añadir a la lista'}: ${p.nombre}, ${TIENDAS[p.tienda]}`} onClick={onAlternar}>
         {enLista ? <Check size={22} aria-hidden="true" /> : <Plus size={22} aria-hidden="true" />}
       </button>
-      <button type="button" className={`estrella ${favorito ? 'puesta' : ''}`} aria-pressed={favorito} aria-label={`${favorito ? 'Quitar de la portada' : 'Guardar en la portada y avisarme si baja'}: ${p.nombre}, ${TIENDAS[p.tienda]}`} onClick={onFavorito}>
+      <button type="button" className={`estrella ${favorito ? 'puesta' : ''}`} aria-pressed={favorito} aria-label={`${favorito ? 'Quitar de la portada' : 'Guardar en la portada'}: ${p.nombre}, ${TIENDAS[p.tienda]}`} onClick={onFavorito}>
         <Star size={24} fill={favorito ? 'currentColor' : 'none'} aria-hidden="true" />
       </button>
       </div>

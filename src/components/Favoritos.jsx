@@ -12,7 +12,7 @@ function cambio(f, actual) {
   return `${euros(Math.abs(dif))} ${dif < 0 ? 'menos' : 'más'} que al guardarlo`;
 }
 
-export default function Favoritos({ favoritos, alternar, activar, avisosActivos, estadoPrecios, ocupado }) {
+export default function Favoritos({ favoritos, alternar, estadoPrecios }) {
   return (
     <section className="favoritos">
       <h2>Tus favoritos</h2>
@@ -44,7 +44,6 @@ export default function Favoritos({ favoritos, alternar, activar, avisosActivos,
         })}
       </ul>
       {estadoPrecios === 'fallo' && <p className="nota">No he podido actualizar los precios. Se muestran los últimos que vi.</p>}
-      {!avisosActivos && <button type="button" className="boton-secundario" aria-busy={ocupado} onClick={activar}>Avisarme cuando baje alguno</button>}
     </section>
   );
 }

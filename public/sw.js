@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ahorrasuper-cache-v5';
+const CACHE_NAME = 'ahorrasuper-cache-v6';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -85,29 +85,4 @@ self.addEventListener('fetch', (event) => {
       });
     })
   );
-});
-
-// Avisos de bajada de precio
-self.addEventListener('push', (event) => {
-  let datos = {};
-  try {
-    datos = event.data.json();
-  } catch { /* aviso sin contenido */ }
-  event.waitUntil(self.registration.showNotification(datos.titulo || 'AhorraSuper', {
-    body: datos.texto || 'Hay cambios de precio en tus productos.',
-    icon: '/icon-192.png',
-    badge: '/badge.png',
-    lang: 'es',
-    data: { url: datos.url || '/#/' }
-  }));
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const destino = new URL(event.notification.data.url, self.location.origin).href;
-  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (ventanas) => {
-    if (!ventanas.length) return self.clients.openWindow(destino);
-    const ventana = await ventanas[0].focus();
-    return ventana.navigate(destino);
-  }));
 });

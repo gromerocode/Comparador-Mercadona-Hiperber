@@ -8,16 +8,5 @@
       "source": "/api/mercadona/:path*",
       "destination": "/api/mercadona?path=:path*"
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/revisar",
-      "schedule": "0 7 * * *"
-    }
-  ],
-  "functions": {
-    "api/revisar.js": {
-      "maxDuration": 60
-    }
-  }
+  ]
 }

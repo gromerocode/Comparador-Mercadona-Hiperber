@@ -113,7 +113,6 @@ input::placeholder { color: var(--suave); opacity: 1; }
 .estrella { width: 44px; height: 44px; margin: 0 auto; border-radius: 14px; display: grid; place-items: center; color: var(--suave); }
 .estrella.puesta { color: #B98900; }
 [data-theme='dark'] .estrella.puesta { color: var(--etiqueta); }
-[aria-busy='true'] { opacity: .5; }
 
 .mensaje-zona { position: fixed; inset: auto 16px calc(90px + env(safe-area-inset-bottom)); z-index: 6; pointer-events: none; }
 .mensaje { max-width: 608px; margin: 0 auto; padding: 14px 18px; border-radius: 14px; background: var(--tinta); color: var(--fondo); font-weight: 600; box-shadow: 0 6px 24px rgb(8 16 22 / .3); }
@@ -126,7 +125,6 @@ input::placeholder { color: var(--suave); opacity: 1; }
 .favoritos .oferta { padding: 2px 8px; margin-bottom: 3px; border-radius: 6px; background: var(--etiqueta); color: var(--etiqueta-tinta); font-weight: 700; }
 .favoritos .cargando-precio { opacity: .45; }
 .favoritos .nota { margin-top: 8px; font-size: .875rem; color: var(--suave); }
-.favoritos .boton-secundario { margin-top: 8px; }
 .ver-producto { text-align: left; }
 
 .cargando { display: flex; flex-direction: column; gap: 10px; }
