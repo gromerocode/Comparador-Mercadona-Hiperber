@@ -15,13 +15,15 @@ export default async function handler(req, res) {
   const { searchParams } = new URL(req.url, 'http://localhost');
   const query = (searchParams.get('q') || '').trim();
 
+  const limit = Math.min(Math.max(parseInt(searchParams.get('limit'), 10) || 20, 1), 60);
+
   if (!query || query.length > 100) {
     res.status(400).json({ error: 'Invalid query' });
     return;
   }
 
   try {
-    const response = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(query)}`, {
+    const response = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(query)}&limit=${limit}`, {
       headers: { 'Accept': 'application/json', 'User-Agent': 'AhorraSuper/1.0' },
       signal: AbortSignal.timeout(8000)
     });
